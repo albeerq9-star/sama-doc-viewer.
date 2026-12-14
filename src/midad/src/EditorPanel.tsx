@@ -25,7 +25,7 @@ import { Languages, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react"
 import { FONT_OPTIONS, THEMES } from "./defaults";
 import { BrandCalligraphy, BrandEmblem, OvalStamp, RoundSeal, SignatureScribble, SquareStamp } from "./BrandMotifs";
 import { AssetCard, ColorControl, Field, Section, SliderControl, Toggle } from "./ui";
-import { cn } from ""./ui";
+import { cn } from "./ui";
 
 type TranslationState = { status: "idle" | "syncing" | "done" | "error"; completed: number; total: number; error?: string; source?: string };
 
