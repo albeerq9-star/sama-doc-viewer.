@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import { cn } from "./ui";
-import type { Assets, Design, DocContent } from "../types";
-import { FONT_OPTIONS, formatAmount } from "../lib/defaults";
+import type { Assets, Design, DocContent } from "./types";
+import { FONT_OPTIONS, formatAmount } from "./defaults";
 import {
   BrandCalligraphy,
   BrandEmblem,
