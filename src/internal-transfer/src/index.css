@@ -1,0 +1,432 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "Noto Naskh Arabic", "Noto Sans Arabic", "Tahoma", "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --sama-green: #0b4f3f;
+  --sama-gold: #b99a5d;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #edf1ee;
+  color: #1a2823;
+  font-family: "IBM Plex Sans Arabic", "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", "Tahoma", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: rgba(23, 109, 87, 0.18);
+}
+
+.doc-number {
+  font-family: "IBM Plex Sans Arabic", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.01em;
+}
+
+/* Typography variables — set on the document root from the editor */
+.tx-bank {
+  font-size: var(--fs-bank, 16px) !important;
+  color: var(--tc-bank, #0b3f32) !important;
+  font-weight: var(--tw-bank, 700) !important;
+}
+
+.tx-doc {
+  font-size: var(--fs-doc, 20px) !important;
+  color: var(--tc-doc, #ffffff) !important;
+  font-weight: var(--tw-doc, 700) !important;
+}
+
+.tx-section {
+  font-size: var(--fs-section, 13.5px) !important;
+  color: var(--tc-section, #123f32) !important;
+  font-weight: var(--tw-section, 700) !important;
+}
+
+.tx-body,
+.tx-body p {
+  font-size: var(--fs-body, 9.5px) !important;
+  color: var(--tc-body, #42574e) !important;
+  font-weight: var(--tw-body, 400) !important;
+}
+
+.tx-table th,
+.tx-table td {
+  font-size: var(--fs-table, 9px) !important;
+  color: var(--tc-table, #26463b) !important;
+  font-weight: var(--tw-table, 600) !important;
+}
+
+.tx-table thead th {
+  color: #eef6f1 !important;
+}
+
+.tx-label,
+.tx-label span,
+.tx-label .tx-value {
+  font-size: var(--fs-label, 8.4px) !important;
+  color: var(--tc-label, #5d746a) !important;
+}
+
+.tx-party-name {
+  font-size: var(--fs-party, 12.5px) !important;
+  color: var(--tc-party, #183d32) !important;
+  font-weight: var(--tw-party, 700) !important;
+}
+
+.tx-sign,
+.tx-sign p {
+  font-size: var(--fs-sign, 9.8px) !important;
+  color: var(--tc-sign, #24473b) !important;
+}
+
+.tx-amount {
+  font-size: var(--fs-amount, 22px) !important;
+  color: var(--tc-amount, #ffffff) !important;
+  font-weight: var(--tw-amount, 700) !important;
+}
+
+.tx-badge,
+.tx-badge span {
+  font-size: var(--fs-badge, 8.2px) !important;
+  color: var(--tc-badge, #1b6b53) !important;
+  font-weight: var(--tw-badge, 700) !important;
+}
+
+.tx-meta,
+.tx-meta p,
+.tx-meta span {
+  font-size: var(--fs-meta, 8.4px) !important;
+  color: var(--tc-meta, #33584b) !important;
+  font-weight: var(--tw-meta, 600) !important;
+}
+
+.tx-meta .tx-meta-label {
+  font-size: calc(var(--fs-meta, 8.4px) * 0.92) !important;
+  color: #5f766c !important;
+}
+
+.custom-box {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow-wrap: anywhere;
+}
+
+.custom-box-text {
+  white-space: pre-wrap;
+}
+
+.sama-topband {
+  background:
+    radial-gradient(120% 180% at 12% -30%, rgba(185, 154, 93, 0.45), transparent 55%),
+    radial-gradient(140% 200% at 88% -40%, rgba(47, 133, 108, 0.55), transparent 60%),
+    linear-gradient(105deg, #063a2e 0%, #0b4f3f 32%, #146b55 62%, #0b4f3f 84%, #073c30 100%);
+}
+
+.topband-shine {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: topband-shine 9s ease-in-out infinite;
+}
+
+@keyframes topband-shine {
+  0%,
+  100% {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  70% {
+    transform: translateX(60%);
+    opacity: 0;
+  }
+}
+
+.doc-topband {
+  background:
+    radial-gradient(90% 160% at 8% -20%, rgba(185, 154, 93, 0.65), transparent 60%),
+    radial-gradient(120% 200% at 78% -30%, rgba(140, 203, 178, 0.5), transparent 62%),
+    linear-gradient(100deg, #0b4f3f 0%, #0e5a47 38%, #15705a 66%, #0b4f3f 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topband-shine {
+    animation: none;
+  }
+}
+
+.overlay-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.overlay-item img,
+.overlay-item svg {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.overlay-handle {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 1023px) {
+  .overlay-item {
+    will-change: left, top, width;
+  }
+}
+
+.doc-page {
+  font-feature-settings: "kern" 1, "liga" 1;
+  box-shadow: none;
+}
+
+.paper-shadow {
+  box-shadow:
+    0 1px 2px rgba(9, 55, 44, 0.08),
+    0 18px 38px -18px rgba(9, 55, 44, 0.26),
+    0 55px 80px -62px rgba(9, 55, 44, 0.45);
+}
+
+.doc-editable {
+  border-radius: 5px;
+  outline: 1.4px dashed transparent;
+  outline-offset: 4px;
+  transition:
+    outline-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.doc-editable:hover,
+.doc-editable:focus-visible {
+  outline-color: rgba(35, 137, 106, 0.55);
+  background-color: rgba(29, 126, 99, 0.035);
+}
+
+.doc-editable:focus-visible {
+  outline-style: solid;
+  outline-width: 1.5px;
+}
+
+.doc-edit-badge {
+  opacity: 0;
+  transform: translateY(-1px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.doc-editable:hover .doc-edit-badge,
+.doc-editable:focus-visible .doc-edit-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .doc-edit-badge {
+    opacity: 0.7;
+  }
+}
+
+/* editor scrollbars */
+.editor-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #b9cec4 transparent;
+}
+
+.editor-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb {
+  background: #c2d5cb;
+  border-radius: 999px;
+  border: 2px solid #f4f7f5;
+}
+
+.editor-range {
+  height: 4px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to left, #d7e5de, #eef4f0);
+  outline: none;
+}
+
+.editor-range::-webkit-slider-thumb {
+  appearance: none;
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: #147057;
+  box-shadow: 0 1px 4px rgba(8, 55, 44, 0.4);
+  cursor: pointer;
+}
+
+.editor-range::-moz-range-thumb {
+  height: 13px;
+  width: 13px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: #147057;
+  box-shadow: 0 1px 4px rgba(8, 55, 44, 0.4);
+  cursor: pointer;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Print / Save as PDF                                                 */
+/* ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #root > div {
+    background: #ffffff !important;
+    min-height: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-stage {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-scale-box {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .print-scale-inner {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .paper-shadow {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .paper-shadow,
+  .paper-shadow * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .doc-page {
+    width: 740px !important;
+    min-height: 1080px !important;
+    margin: 0 auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+  }
+
+  .doc-editable {
+    outline: none !important;
+    background: transparent !important;
+  }
+
+  .doc-edit-badge {
+    display: none !important;
+  }
+
+  .overlay-item {
+    pointer-events: none !important;
+  }
+
+  .overlay-handle,
+  .overlay-item .no-print {
+    display: none !important;
+  }
+
+  .custom-box > div {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  .sama-topband {
+    display: none !important;
+  }
+}
