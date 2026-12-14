@@ -3,7 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
-  CheckCircle2,
+  Cloud,
   Download,
   Eye,
   EyeOff,
