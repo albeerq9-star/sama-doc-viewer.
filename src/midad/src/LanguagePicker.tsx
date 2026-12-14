@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Languages, Search, X } from "lucide-react";
-import { LANGUAGES } from "../lib/languages";
+import { LANGUAGES } from "./languages";
 import { cn } from "../utils/cn";
 
 type Props = {
