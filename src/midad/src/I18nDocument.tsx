@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import type { Assets, Design, DocContent } from "../types";
+import type { Assets, Design, DocContent } from "./types";
 import { formatAmount } from "./defaults";
-import type { LangPack } from "../lib/i18nCore";
-import { numberToEnglishWords } from "../lib/shared";
+import type { LangPack } from "./i18nCore";
+import { numberToEnglishWords } from "./shared";
 import { BrandEmblem, SignatureScribble } from "./BrandMotifs";
-import { cn } from "../utils/cn";
+import { cn } from "./utils/cn";
 
 type Props = {
   content: DocContent;
