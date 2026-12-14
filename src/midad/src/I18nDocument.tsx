@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import type { Assets, Design, DocContent } from "../types";
-import { formatAmount } from "../lib/defaults";
+import { formatAmount } from "./defaults";
 import type { LangPack } from "../lib/i18nCore";
 import { numberToEnglishWords } from "../lib/shared";
 import { BrandEmblem, SignatureScribble } from "./BrandMotifs";
