@@ -633,7 +633,7 @@ export default function App() {
             ) : saveState === "error" ? (
               <AlertCircle size={13} />
             ) : (
-              <CloudCheck size={14} className="text-[#5b9273]" />
+              <CheckCircle2 size={14} className="text-[#5b9273]" />
             )}
             <span>{saveState === "saving" ? "جارٍ الحفظ" : saveState === "error" ? "تعذر الحفظ الدائم" : "محفوظ على جهازك"}</span>
           </div>
