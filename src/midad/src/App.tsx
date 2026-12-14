@@ -29,7 +29,7 @@ import I18nDocument from "./I18nDocument";
 import LanguagePicker from "./LanguagePicker";
 import { DEFAULT_ASSETS, DEFAULT_DESIGN, formatAmount } from "./defaults";
 import { DEFAULT_LANG, LANGUAGES, PACKS, defaultContents, getPack, packContent } from "./languages";
-import { mergeShared, import { mergeShared, numberToArabicWords, numberToEnglishWords, sharedFromContent, sharedFromContents, type SharedData } from "./shared";
+import { mergeShared, numberToArabicWords, numberToEnglishWords, sharedFromContent, sharedFromContents, type SharedData } from "./shared";
 import { pickTranslatablePatch, translateText, translatableSnapshot, type TranslatablePatch } from "./translate";
 
 import type { AssetKey, Assets, Design, DocContent, EditorTab } from "./types";
