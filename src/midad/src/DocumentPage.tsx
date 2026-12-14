@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { cn } from "../utils/cn";
+import { cn } from "./ui";
 import type { Assets, Design, DocContent } from "../types";
 import { FONT_OPTIONS, formatAmount } from "../lib/defaults";
 import {
