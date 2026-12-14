@@ -19,13 +19,13 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import type { AssetKey, Assets, Design, DocContent, EditorTab } from "../types";
-import type { LanguageMeta } from "../lib/languages";
+import type { AssetKey, Assets, Design, DocContent, EditorTab } from "./types";
+import type { LanguageMeta } from "./languages";
 import { Languages, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
-import { FONT_OPTIONS, THEMES } from "../lib/defaults";
+import { FONT_OPTIONS, THEMES } from "./defaults";
 import { BrandCalligraphy, BrandEmblem, OvalStamp, RoundSeal, SignatureScribble, SquareStamp } from "./BrandMotifs";
 import { AssetCard, ColorControl, Field, Section, SliderControl, Toggle } from "./ui";
-import { cn } from "../utils/cn";
+import { cn } from ""./ui";
 
 type TranslationState = { status: "idle" | "syncing" | "done" | "error"; completed: number; total: number; error?: string; source?: string };
 
