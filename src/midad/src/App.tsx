@@ -23,17 +23,17 @@ import {
   X,
 } from "lucide-react";
 import { toBlob } from "html-to-image";
-import EditorPanel from "./components/EditorPanel";
-import DocumentPage from "./components/DocumentPage";
-import I18nDocument from "./components/I18nDocument";
-import LanguagePicker from "./components/LanguagePicker";
-import { DEFAULT_ASSETS, DEFAULT_DESIGN, formatAmount } from "./lib/defaults";
-import { DEFAULT_LANG, LANGUAGES, PACKS, defaultContents, getPack, packContent } from "./lib/languages";
-import { mergeShared, numberToArabicWords, numberToEnglishWords, sharedFromContent, sharedFromContents, type SharedData } from "./lib/shared";
-import { pickTranslatablePatch, translateText, translatableSnapshot, type TranslatablePatch } from "./lib/translate";
+import EditorPanel from "./EditorPanel";
+import DocumentPage from "./DocumentPage";
+import I18nDocument from "./I18nDocument";
+import LanguagePicker from "./LanguagePicker";
+import { DEFAULT_ASSETS, DEFAULT_DESIGN, formatAmount } from "./defaults";
+import { DEFAULT_LANG, LANGUAGES, PACKS, defaultContents, getPack, packContent } from "./languages";
+import { mergeShared, import { mergeShared, numberToArabicWords, numberToEnglishWords, sharedFromContent, sharedFromContents, type SharedData } from "./shared";
+import { pickTranslatablePatch, translateText, translatableSnapshot, type TranslatablePatch } from "./translate";
 
 import type { AssetKey, Assets, Design, DocContent, EditorTab } from "./types";
-import { cn } from "./utils/cn";
+import { cn } from "./ui";
 
 const STORAGE_KEY = "midad-studio-document-v1";
 
