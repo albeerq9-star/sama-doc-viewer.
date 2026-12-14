@@ -969,7 +969,6 @@ export default function DocumentEditor({
             </div>
           )}
 
-
           {active === "typography" && (
             <div className="space-y-2.5">
               <PanelCard title="تنسيق كل بند" subtitle="عدّل حجم الخط ولونه وسماكته لكل بند على حدة">
