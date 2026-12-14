@@ -4,7 +4,7 @@ import { formatAmount } from "./defaults";
 import type { LangPack } from "./i18nCore";
 import { numberToEnglishWords } from "./shared";
 import { BrandEmblem, SignatureScribble } from "./BrandMotifs";
-import { cn } from "./utils/cn";
+import { cn } from "./ui";
 
 type Props = {
   content: DocContent;
