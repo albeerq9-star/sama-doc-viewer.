@@ -54,7 +54,17 @@ function Editable({ editing, section, onFocus, children, className = "" }: Edita
   );
 }
 
-function SectionHead({ index, title, subtitle }: { index: string; title: string; subtitle: string }) {
+function SectionHead({
+  index,
+  title,
+  subtitle,
+  titleStyle,
+}: {
+  index: string;
+  title: string;
+  subtitle: string;
+  titleStyle?: CSSProperties;
+}) {
   return (
     <div className="mb-2">
       <div className="flex items-end justify-between gap-3">
@@ -62,7 +72,12 @@ function SectionHead({ index, title, subtitle }: { index: string; title: string;
           <span className="flex h-[18px] w-[18px] items-center justify-center rounded-[3px] border border-[#c6d6ce] bg-white font-mono text-[9.3px] font-bold text-[#407363]">
             {index}
           </span>
-          <h2 className="tx-section text-[13.7px] font-bold leading-[20.9px] tracking-[-0.01em] text-[#123f32]">{title}</h2>
+          <h2
+            style={titleStyle}
+            className="tx-section text-[13.7px] font-bold leading-[20.9px] tracking-[-0.01em] text-[#123f32]"
+          >
+            {title}
+          </h2>
         </div>
         <span dir="ltr" className="text-[8.4px] font-semibold uppercase tracking-[0.19em] text-[#6d837a]">
           {subtitle}
@@ -106,6 +121,22 @@ export default function SamaDocument({
   const tx = data.textStyles;
   const bx = data.boxStyles;
   const customBoxes = data.customBoxes ?? [];
+
+  const styleFromToken = (
+    token?: { size?: number; color?: string; weight?: string | number },
+    fallbackSize?: number
+  ): CSSProperties => ({
+    ...(token?.size ?? fallbackSize ? { fontSize: `${token?.size ?? fallbackSize}px` } : {}),
+    ...(token?.color ? { color: token.color } : {}),
+    ...(token?.weight ? { fontWeight: token.weight } : {}),
+  });
+
+  const boxStyleFromToken = (
+    box?: { minHeight?: number | string; padding?: number | string }
+  ): CSSProperties => ({
+    ...(box?.minHeight ? { minHeight: box.minHeight } : {}),
+    ...(box?.padding !== undefined ? { padding: box.padding } : {}),
+  });
 
   const textVars = {
     "--fs-bank": `${tx.bankTitle.size}px`,
@@ -204,7 +235,10 @@ export default function SamaDocument({
                 <p className="text-[8.1px] font-semibold tracking-[0.12em] text-[#a08650]">
                   المملكة العربية السعودية
                 </p>
-                <h1 className="tx-bank mt-[1px] text-[16.2px] font-bold leading-[22px] tracking-[-0.02em] text-[#0b3f32]">
+                <h1
+                  style={styleFromToken(tx.bankTitle, 16.2)}
+                  className="tx-bank mt-[1px] text-[16.2px] font-bold leading-[22px] tracking-[-0.02em] text-[#0b3f32]"
+                >
                   البنك المركزي السعودي
                 </h1>
                 <p dir="ltr" className="text-left text-[8.2px] font-semibold uppercase tracking-[0.27em] text-[#7f918a]">
@@ -217,32 +251,56 @@ export default function SamaDocument({
             </div>
 
             <div className="shrink-0">
-              <div className="tx-badge flex items-center justify-start gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#b7d6c8] bg-[#edf6f1] px-1.5 py-[2px] text-[8.1px] font-bold text-[#1b6b53]">
+              <div
+                style={styleFromToken(tx.badge)}
+                className="tx-badge flex items-center justify-start gap-1.5"
+              >
+                <span
+                  style={styleFromToken(tx.badge, 8.1)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#b7d6c8] bg-[#edf6f1] px-1.5 py-[2px] text-[8.1px] font-bold text-[#1b6b53]"
+                >
                   <span className="h-[3.5px] w-[3.5px] rounded-full bg-[#278666]" />
                   {data.status}
                 </span>
-                <span className="rounded-full border border-[#e2ddcd] bg-[#faf8f0] px-1.5 py-[2px] text-[8.2px] font-semibold text-[#8a7b56]">
+                <span
+                  style={styleFromToken(tx.badge, 8.2)}
+                  className="rounded-full border border-[#e2ddcd] bg-[#faf8f0] px-1.5 py-[2px] text-[8.2px] font-semibold text-[#8a7b56]"
+                >
                   {data.classification}
                 </span>
               </div>
-              <div className="tx-meta mt-1.5 w-[196px] overflow-hidden rounded-[4px] border border-[#dbe4de] bg-white/75">
+              <div
+                style={styleFromToken(tx.meta)}
+                className="tx-meta mt-1.5 w-[196px] overflow-hidden rounded-[4px] border border-[#dbe4de] bg-white/75"
+              >
                 <div className="flex items-center justify-between gap-2 border-b border-[#e6ece8] bg-[#f5f8f5] px-2 py-[4px]">
                   <span className="text-[8px] font-semibold text-[#7c8f86]">الرقم المرجعي</span>
-                  <span dir="ltr" className="doc-number text-[9.4px] font-bold tracking-[0.02em] text-[#144b3b]">
+                  <span
+                    dir="ltr"
+                    style={styleFromToken(tx.meta, 9.4)}
+                    className="doc-number text-[9.4px] font-bold tracking-[0.02em] text-[#144b3b]"
+                  >
                     {data.reference}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 px-2 py-[4px]">
                   <div>
                     <p className="text-[8.2px] text-[#5f766c]">ميلادي</p>
-                    <p dir="ltr" className="doc-number text-[8.4px] font-semibold text-[#38594d]">
+                    <p
+                      dir="ltr"
+                      style={styleFromToken(tx.meta, 8.4)}
+                      className="doc-number text-[8.4px] font-semibold text-[#38594d]"
+                    >
                       {issueDate}
                     </p>
                   </div>
                   <div className="border-r border-[#e8edea] pr-1.5">
                     <p className="text-[8.2px] text-[#5f766c]">هجري</p>
-                    <p dir="ltr" className="doc-number text-[8.4px] font-semibold text-[#38594d]">
+                    <p
+                      dir="ltr"
+                      style={styleFromToken(tx.meta, 8.4)}
+                      className="doc-number text-[8.4px] font-semibold text-[#38594d]"
+                    >
                       {hijriDate}
                     </p>
                   </div>
@@ -270,7 +328,12 @@ export default function SamaDocument({
                   <p className="text-[8px] font-medium tracking-[0.06em] text-[#a9cbbd]">
                     وثيقة مالية داخلية · نموذج ٠٤ / أ
                   </p>
-                  <h2 className="tx-doc mt-[1px] text-[19.2px] font-bold leading-[26.7px] tracking-[-0.02em]">{data.documentType}</h2>
+                  <h2
+                    style={styleFromToken(tx.docTitle, 19.2)}
+                    className="tx-doc mt-[1px] text-[19.2px] font-bold leading-[26.7px] tracking-[-0.02em]"
+                  >
+                    {data.documentType}
+                  </h2>
                   <p dir="ltr" className="text-left text-[8.2px] font-semibold uppercase tracking-[0.24em] text-[#9dc4b4]">
                     Internal Fund Transfer Notice
                   </p>
@@ -279,7 +342,10 @@ export default function SamaDocument({
               <div className="rounded-[4px] border border-white/15 bg-white/[0.07] px-2.5 py-1.5 text-left backdrop-blur-[1px]">
                 <p className="text-[8.2px] font-medium tracking-[0.04em] text-[#a9cbbd]">قيمة التحويل المعتمدة</p>
                 <p className="mt-[1px] flex items-baseline justify-end gap-1">
-                  <span className="tx-amount doc-number text-[20.2px] font-bold leading-6 tracking-[-0.02em]">
+                  <span
+                    style={styleFromToken(tx.amount, 20.2)}
+                    className="tx-amount doc-number text-[20.2px] font-bold leading-6 tracking-[-0.02em]"
+                  >
                     {formatNumber(totals.amount)}
                   </span>
                   <span className="text-[9.3px] font-semibold text-[#cfe5dc]">{currency}</span>
@@ -303,9 +369,17 @@ export default function SamaDocument({
         <div className="mt-4 flex-1">
           {/* parties */}
           <Editable editing={editing} section="parties" onFocus={onSectionFocus}>
-            <SectionHead index="01" title="أطراف التحويل" subtitle="Transfer Parties" />
+            <SectionHead
+              index="01"
+              title="أطراف التحويل"
+              subtitle="Transfer Parties"
+              titleStyle={styleFromToken(tx.sectionTitle, 13.7)}
+            />
             <div className="relative grid grid-cols-2 gap-7">
-              <div className="rounded-[4px] border border-[#dbe5df] bg-white/70" style={{ minHeight: bx.parties.minHeight || undefined, padding: bx.parties.padding }}>
+              <div
+                className="rounded-[4px] border border-[#dbe5df] bg-white/70 p-2.5"
+                style={boxStyleFromToken(bx.parties)}
+              >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[8px] font-bold text-[#1c6a53]">
                     <span className="flex h-[13px] w-[13px] items-center justify-center rounded-full bg-[#e8f2ec]">
@@ -317,23 +391,50 @@ export default function SamaDocument({
                   </span>
                   <span className="text-[8.2px] font-medium tracking-[0.04em] text-[#697f76]">المُحوِّل</span>
                 </div>
-                <p className="tx-party-name mt-1.5 truncate text-[12.9px] font-bold leading-[19.7px] text-[#183d32]">{data.from.name}</p>
+                <p
+                  style={styleFromToken(tx.partyName, 12.9)}
+                  className="tx-party-name mt-1.5 truncate text-[12.9px] font-bold leading-[19.7px] text-[#183d32]"
+                >
+                  {data.from.name}
+                </p>
                 <p className="mt-[1px] truncate text-[9.2px] font-medium text-[#597067]">
                   {data.from.bank} · {data.from.branch}
                 </p>
-                <div className="tx-label mt-1.5 space-y-[3px] border-t border-dashed border-[#dde6e1] pt-1.5">
+                <div
+                  style={styleFromToken(tx.label)}
+                  className="tx-label mt-1.5 space-y-[3px] border-t border-dashed border-[#dde6e1] pt-1.5"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[8.4px] font-medium text-[#5d746a]">رقم الحساب</span>
-                    <span dir="ltr" className="doc-number text-[9.4px] font-semibold text-[#33584b]">{data.from.account}</span>
+                    <span style={styleFromToken(tx.label, 8.4)} className="text-[8.4px] font-medium text-[#5d746a]">
+                      رقم الحساب
+                    </span>
+                    <span
+                      dir="ltr"
+                      style={styleFromToken(tx.label, 9.4)}
+                      className="doc-number text-[9.4px] font-semibold text-[#33584b]"
+                    >
+                      {data.from.account}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[8.4px] font-medium text-[#5d746a]">IBAN</span>
-                    <span dir="ltr" className="doc-number text-[8.9px] font-semibold tracking-[0.02em] text-[#33584b]">{data.from.iban}</span>
+                    <span style={styleFromToken(tx.label, 8.4)} className="text-[8.4px] font-medium text-[#5d746a]">
+                      IBAN
+                    </span>
+                    <span
+                      dir="ltr"
+                      style={styleFromToken(tx.label, 8.9)}
+                      className="doc-number text-[8.9px] font-semibold tracking-[0.02em] text-[#33584b]"
+                    >
+                      {data.from.iban}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-[4px] border border-[#dbe5df] bg-white/70" style={{ minHeight: bx.parties.minHeight || undefined, padding: bx.parties.padding }}>
+              <div
+                className="rounded-[4px] border border-[#dbe5df] bg-white/70 p-2.5"
+                style={boxStyleFromToken(bx.parties)}
+              >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[8px] font-bold text-[#1c6a53]">
                     <span className="flex h-[13px] w-[13px] items-center justify-center rounded-full bg-[#e8f2ec]">
@@ -345,18 +446,42 @@ export default function SamaDocument({
                   </span>
                   <span className="text-[8.2px] font-medium tracking-[0.04em] text-[#697f76]">المستفيد</span>
                 </div>
-                <p className="tx-party-name mt-1.5 truncate text-[12.9px] font-bold leading-[19.7px] text-[#183d32]">{data.to.name}</p>
+                <p
+                  style={styleFromToken(tx.partyName, 12.9)}
+                  className="tx-party-name mt-1.5 truncate text-[12.9px] font-bold leading-[19.7px] text-[#183d32]"
+                >
+                  {data.to.name}
+                </p>
                 <p className="mt-[1px] truncate text-[9.2px] font-medium text-[#597067]">
                   {data.to.bank} · {data.to.branch}
                 </p>
-                <div className="tx-label mt-1.5 space-y-[3px] border-t border-dashed border-[#dde6e1] pt-1.5">
+                <div
+                  style={styleFromToken(tx.label)}
+                  className="tx-label mt-1.5 space-y-[3px] border-t border-dashed border-[#dde6e1] pt-1.5"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[8.4px] font-medium text-[#5d746a]">رقم الحساب</span>
-                    <span dir="ltr" className="doc-number text-[9.4px] font-semibold text-[#33584b]">{data.to.account}</span>
+                    <span style={styleFromToken(tx.label, 8.4)} className="text-[8.4px] font-medium text-[#5d746a]">
+                      رقم الحساب
+                    </span>
+                    <span
+                      dir="ltr"
+                      style={styleFromToken(tx.label, 9.4)}
+                      className="doc-number text-[9.4px] font-semibold text-[#33584b]"
+                    >
+                      {data.to.account}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[8.4px] font-medium text-[#5d746a]">IBAN</span>
-                    <span dir="ltr" className="doc-number text-[8.9px] font-semibold tracking-[0.02em] text-[#33584b]">{data.to.iban}</span>
+                    <span style={styleFromToken(tx.label, 8.4)} className="text-[8.4px] font-medium text-[#5d746a]">
+                      IBAN
+                    </span>
+                    <span
+                      dir="ltr"
+                      style={styleFromToken(tx.label, 8.9)}
+                      className="doc-number text-[8.9px] font-semibold tracking-[0.02em] text-[#33584b]"
+                    >
+                      {data.to.iban}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -371,9 +496,20 @@ export default function SamaDocument({
 
           {/* transactions */}
           <Editable editing={editing} section="transactions" onFocus={onSectionFocus} className="mt-4">
-            <SectionHead index="02" title="تفاصيل الحركات المالية" subtitle="Financial Entries" />
-            <div className="overflow-hidden rounded-[4px] border border-[#d8e3dc]" style={{ minHeight: bx.transactions.minHeight || undefined, padding: bx.transactions.padding }}>
-              <table className="tx-table w-full border-collapse text-right">
+            <SectionHead
+              index="02"
+              title="تفاصيل الحركات المالية"
+              subtitle="Financial Entries"
+              titleStyle={styleFromToken(tx.sectionTitle, 13.7)}
+            />
+            <div
+              className="overflow-hidden rounded-[4px] border border-[#d8e3dc]"
+              style={boxStyleFromToken(bx.transactions)}
+            >
+              <table
+                style={styleFromToken(tx.table)}
+                className="tx-table w-full border-collapse text-right"
+              >
                 <thead>
                   <tr className="bg-[#0b4f3f] text-[9.1px] font-semibold text-[#e9f3ee]">
                     <th className="w-[22px] px-1.5 py-[5px] text-center font-semibold">#</th>
@@ -396,12 +532,31 @@ export default function SamaDocument({
                         <td className="doc-number px-1.5 py-[5px] text-center text-[8.6px] text-[#647a71]">
                           {String(index + 1).padStart(2, "0")}
                         </td>
-                        <td className="px-2 py-[5px] text-[9.8px] font-semibold text-[#2c4c40]">{row.description}</td>
-                        <td dir="ltr" className="doc-number px-2 py-[5px] text-left text-[9px] text-[#63776e]">{row.account}</td>
-                        <td dir="ltr" className="doc-number px-2 py-[5px] text-left text-[9.8px] font-semibold text-[#2c4c40]">
+                        <td
+                          style={styleFromToken(tx.table, 9.8)}
+                          className="px-2 py-[5px] text-[9.8px] font-semibold text-[#2c4c40]"
+                        >
+                          {row.description}
+                        </td>
+                        <td
+                          dir="ltr"
+                          style={styleFromToken(tx.table, 9)}
+                          className="doc-number px-2 py-[5px] text-left text-[9px] text-[#63776e]"
+                        >
+                          {row.account}
+                        </td>
+                        <td
+                          dir="ltr"
+                          style={styleFromToken(tx.table, 9.8)}
+                          className="doc-number px-2 py-[5px] text-left text-[9.8px] font-semibold text-[#2c4c40]"
+                        >
                           {formatNumber(row.debit)}
                         </td>
-                        <td dir="ltr" className="doc-number px-2 py-[5px] text-left text-[9.8px] font-semibold text-[#7b8a83]">
+                        <td
+                          dir="ltr"
+                          style={styleFromToken(tx.table, 9.8)}
+                          className="doc-number px-2 py-[5px] text-left text-[9.8px] font-semibold text-[#7b8a83]"
+                        >
                           {row.credit ? formatNumber(row.credit) : "—"}
                         </td>
                       </tr>
@@ -428,10 +583,21 @@ export default function SamaDocument({
 
           {/* fees + summary */}
           <Editable editing={editing} section="fees" onFocus={onSectionFocus} className="mt-4">
-            <SectionHead index="03" title="العمولات وملخص التنفيذ" subtitle="Fees & Settlement Summary" />
+            <SectionHead
+              index="03"
+              title="العمولات وملخص التنفيذ"
+              subtitle="Fees & Settlement Summary"
+              titleStyle={styleFromToken(tx.sectionTitle, 13.7)}
+            />
             <div className="grid grid-cols-[1.35fr_.9fr] gap-2.5">
-              <div className="overflow-hidden rounded-[4px] border border-[#d8e3dc]" style={{ minHeight: bx.fees.minHeight || undefined, padding: bx.fees.padding }}>
-                <table className="tx-table w-full border-collapse text-right">
+              <div
+                className="overflow-hidden rounded-[4px] border border-[#d8e3dc]"
+                style={boxStyleFromToken(bx.fees)}
+              >
+                <table
+                  style={styleFromToken(tx.table)}
+                  className="tx-table w-full border-collapse text-right"
+                >
                   <thead>
                     <tr className="bg-[#f1f6f3] text-[8.6px] font-semibold text-[#5f776e]">
                       <th className="px-2 py-[5px] font-semibold">بيان العمولة</th>
@@ -450,12 +616,30 @@ export default function SamaDocument({
                     ) : (
                       data.feeRows.map((row, index) => (
                         <tr key={row.id} className={`border-t border-[#e5ece8] ${index % 2 ? "bg-[#fbfcfb]" : "bg-white/70"}`}>
-                          <td className="px-2 py-[4.5px] text-[9.3px] font-semibold text-[#2c4c40]">{row.label}</td>
-                          <td className="truncate px-1.5 py-[4.5px] text-[8.4px] text-[#597067]">{row.basis}</td>
-                          <td dir="ltr" className="doc-number px-1 py-[4.5px] text-center text-[8.4px] text-[#63776e]">
+                          <td
+                            style={styleFromToken(tx.table, 9.3)}
+                            className="px-2 py-[4.5px] text-[9.3px] font-semibold text-[#2c4c40]"
+                          >
+                            {row.label}
+                          </td>
+                          <td
+                            style={styleFromToken(tx.table, 8.4)}
+                            className="truncate px-1.5 py-[4.5px] text-[8.4px] text-[#597067]"
+                          >
+                            {row.basis}
+                          </td>
+                          <td
+                            dir="ltr"
+                            style={styleFromToken(tx.table, 8.4)}
+                            className="doc-number px-1 py-[4.5px] text-center text-[8.4px] text-[#63776e]"
+                          >
                             {row.rate ? `${row.rate}%` : "—"}
                           </td>
-                          <td dir="ltr" className="doc-number px-2 py-[4.5px] text-left text-[9.3px] font-semibold text-[#2c4c40]">
+                          <td
+                            dir="ltr"
+                            style={styleFromToken(tx.table, 9.3)}
+                            className="doc-number px-2 py-[4.5px] text-left text-[9.3px] font-semibold text-[#2c4c40]"
+                          >
                             {formatNumber(row.amount)}
                           </td>
                         </tr>
@@ -473,7 +657,10 @@ export default function SamaDocument({
                 </table>
               </div>
 
-              <div className="relative flex flex-col overflow-hidden rounded-[4px] bg-[#0b4f3f] text-white" style={{ minHeight: bx.summary.minHeight || undefined, padding: bx.summary.padding }}>
+              <div
+                className="relative flex flex-col overflow-hidden rounded-[4px] bg-[#0b4f3f] p-2.5 text-white"
+                style={boxStyleFromToken(bx.summary)}
+              >
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 opacity-20"
@@ -501,7 +688,13 @@ export default function SamaDocument({
                     <div className="flex items-end justify-between gap-2">
                       <span className="text-[8.4px] font-semibold text-[#d8ebe2]">إجمالي المستحق</span>
                       <span className="flex items-baseline gap-1">
-                        <span dir="ltr" className="doc-number text-[14.2px] font-bold leading-4">{formatNumber(totals.total)}</span>
+                        <span
+                          dir="ltr"
+                          style={styleFromToken(tx.amount, 14.2)}
+                          className="doc-number text-[14.2px] font-bold leading-4"
+                        >
+                          {formatNumber(totals.total)}
+                        </span>
                         <span className="text-[8.2px] text-[#c8e0d6]">{currency}</span>
                       </span>
                     </div>
@@ -536,8 +729,16 @@ export default function SamaDocument({
           </div>
 
           <Editable editing={editing} section="notes" onFocus={onSectionFocus} className="mt-3.5">
-            <SectionHead index="04" title="ملاحظات وتعليمات التنفيذ" subtitle="Execution Notes" />
-            <div className="rounded-[4px] border border-[#dbe5df] bg-white/65" style={{ minHeight: bx.notes.minHeight || undefined, padding: bx.notes.padding }}>
+            <SectionHead
+              index="04"
+              title="ملاحظات وتعليمات التنفيذ"
+              subtitle="Execution Notes"
+              titleStyle={styleFromToken(tx.sectionTitle, 13.7)}
+            />
+            <div
+              className="rounded-[4px] border border-[#dbe5df] bg-white/65 p-2.5"
+              style={boxStyleFromToken(bx.notes)}
+            >
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
                 <span className="rounded-[2px] border border-[#dbe5df] bg-[#f4f8f5] px-1.5 py-[1px] text-[8px] font-semibold text-[#547065]">
                   الغرض: {data.purpose}
@@ -546,14 +747,27 @@ export default function SamaDocument({
                   مركز التكلفة: {data.costCenter}
                 </span>
               </div>
-              <p className="tx-body text-[9.8px] leading-[15.7px] text-[#5f7069]">{data.note}</p>
+              <p
+                style={styleFromToken(tx.body, 9.8)}
+                className="tx-body text-[9.8px] leading-[15.7px] text-[#5f7069]"
+              >
+                {data.note}
+              </p>
             </div>
           </Editable>
         </div>
 
         <Editable editing={editing} section="signatures" onFocus={onSectionFocus} className="mt-3.5">
-          <SectionHead index="05" title="الاعتماد والتوقيعات" subtitle="Authorization & Signatures" />
-          <div className="tx-sign grid grid-cols-3 gap-6" style={{ minHeight: bx.signatures.minHeight || undefined, padding: bx.signatures.padding }}>
+          <SectionHead
+            index="05"
+            title="الاعتماد والتوقيعات"
+            subtitle="Authorization & Signatures"
+            titleStyle={styleFromToken(tx.sectionTitle, 13.7)}
+          />
+          <div
+            style={{ ...styleFromToken(tx.signature), ...boxStyleFromToken(bx.signatures) }}
+            className="tx-sign grid grid-cols-3 gap-6"
+          >
             {[
               { label: "أُعدّ بواسطة", name: data.preparedBy, title: data.preparedTitle },
               { label: "روجع بواسطة", name: data.reviewedBy, title: data.reviewedTitle },
@@ -563,7 +777,12 @@ export default function SamaDocument({
                 <p className="text-[9.2px] font-semibold text-[#667c72]">{signer.label}</p>
                 <div className="mt-0.5 h-[26px]" />
                 <div className="h-px bg-[#b9cbc2]" />
-                <p className="mt-[3px] truncate text-[11px] font-bold text-[#24473b]">{signer.name}</p>
+                <p
+                  style={styleFromToken(tx.signature, 11)}
+                  className="mt-[3px] truncate text-[11px] font-bold text-[#24473b]"
+                >
+                  {signer.name}
+                </p>
                 <p className="mt-[1px] truncate text-[9.4px] text-[#667c72]">{signer.title}</p>
                 <p dir="ltr" className="mt-[2px] text-right text-[8.4px] text-[#7d9188]">
                   {issueDate}
@@ -602,7 +821,12 @@ export default function SamaDocument({
                 <p className="text-[8.5px] font-bold text-[#3d6155]">
                   وثيقة صادرة إلكترونيًا · {data.classification}
                 </p>
-                <p className="tx-body mt-[1px] text-[8.2px] leading-[11.6px] text-[#627a70]">{data.footerNote}</p>
+                <p
+                  style={styleFromToken(tx.body, 8.2)}
+                  className="tx-body mt-[1px] text-[8.2px] leading-[11.6px] text-[#627a70]"
+                >
+                  {data.footerNote}
+                </p>
               </div>
             </div>
             <div className="shrink-0 text-left">
