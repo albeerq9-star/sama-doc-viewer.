@@ -10,7 +10,6 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { BolPageTwo } from '@/bill-of-lading/src/components/BolPageTwo';
 import { CodeExportModal } from '@/bill-of-lading/src/components/CodeExportModal';
 import { EditorDrawer, type EditorTabId } from '@/bill-of-lading/src/components/EditorDrawer';
 import { FloatingFontBar } from '@/bill-of-lading/src/components/FloatingFontBar';
@@ -99,12 +98,10 @@ export function App() {
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(1200);
 
-  // Per-paragraph font-size interactive state
   const [fontMode, setFontMode] = useState(false);
   const [selectedFontSection, setSelectedFontSection] = useState<FontSectionId | null>(null);
   const [hoveredFontSection, setHoveredFontSection] = useState<FontSectionId | null>(null);
 
-  // Live sheet heights & A4 overflow tracking
   const [sheetMetrics, setSheetMetrics] = useState({
     p1Height: SHEET_H,
     p2Height: SHEET_H,
@@ -116,7 +113,6 @@ export function App() {
   const p1WrapRef = useRef<HTMLDivElement>(null);
   const p2WrapRef = useRef<HTMLDivElement>(null);
 
-  // Persist edits cleanly without bloating localStorage with the bundled default image
   useEffect(() => {
     try {
       const toSave: BillOfLadingData = {
@@ -131,11 +127,10 @@ export function App() {
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch {
-      // Ignore quota errors (e.g. very large user-uploaded photo)
+      // Ignore storage quota errors
     }
   }, [data]);
 
-  // Measure desk area for responsive fit-to-width scaling
   useEffect(() => {
     const el = deskRef.current;
     if (!el) return;
@@ -146,7 +141,6 @@ export function App() {
     return () => ro.disconnect();
   }, [drawerOpen]);
 
-  // Measure actual A4 sheet heights (for auto-expand & A4 overflow badges)
   const measureSheets = useCallback(() => {
     const readOne = (wrap: HTMLDivElement | null, prevH: number, prevOv: number) => {
       const sheet = wrap?.querySelector<HTMLElement>('.a4-sheet');
@@ -210,7 +204,6 @@ export function App() {
     [data.fontScales]
   );
 
-  // Font-scale mutators
   const handleSetSectionScale = useCallback((id: FontSectionId, value: number) => {
     const next = clampFontScale(value);
     setData((prev) => {
@@ -271,7 +264,6 @@ export function App() {
     [viewMode]
   );
 
-  // Keyboard shortcuts while a paragraph is selected in font mode
   useEffect(() => {
     if (!fontMode || codeOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -433,9 +425,7 @@ export function App() {
 
   return (
     <div dir="rtl" className="min-h-screen flex flex-col bg-[#E6E3DC]">
-      {/* Top Toolbar (screen only) */}
       <header className="no-print sticky top-0 z-30 h-14 bg-[#F9F8F4]/95 backdrop-blur-md border-b border-[#CFCAC0] px-3 sm:px-5 flex items-center justify-between gap-2">
-        {/* Brand / Document Identity */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <CarrierEmblem className="w-8 h-8 shrink-0" />
           <div className="min-w-0 leading-tight">
@@ -444,8 +434,13 @@ export function App() {
               <span className="hidden sm:inline">بوليصة شحن سيارة دولية</span>
             </div>
             <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-[#526071] truncate">
-              <span>{data.vehicle.makeAr} {data.vehicle.modelAr.split('(')[0].trim()}</span>
-              <span className="inline-block w-2 h-2 rounded-full border border-[#0F2238]/25 shrink-0" style={{ backgroundColor: data.vehicle.colorHex }} />
+              <span>
+                {data.vehicle.makeAr} {data.vehicle.modelAr.split('(')[0].trim()}
+              </span>
+              <span
+                className="inline-block w-2 h-2 rounded-full border border-[#0F2238]/25 shrink-0"
+                style={{ backgroundColor: data.vehicle.colorHex }}
+              />
               <span className="truncate">{data.vehicle.colorAr}</span>
               <span className="text-[#9A7B38]">•</span>
               <span className="font-mono-code text-[10.5px] shrink-0" dir="ltr">
@@ -455,7 +450,6 @@ export function App() {
           </div>
         </div>
 
-        {/* Center Page Switcher */}
         {data.options.includePage2 && (
           <div className="hidden lg:inline-flex items-center rounded-md bg-[#EAE6DC] p-0.5 border border-[#D4CFC4] shrink-0">
             {(
@@ -481,7 +475,6 @@ export function App() {
           </div>
         )}
 
-        {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
@@ -556,7 +549,6 @@ export function App() {
         </div>
       </header>
 
-      {/* Mobile backdrop when drawer is open */}
       {drawerOpen && (
         <div
           className="no-print fixed inset-0 z-30 bg-[#0F2238]/35 lg:hidden"
@@ -565,7 +557,6 @@ export function App() {
         />
       )}
 
-      {/* Workspace */}
       <div className="flex-1 flex min-w-0">
         <EditorDrawer
           open={drawerOpen}
@@ -602,7 +593,6 @@ export function App() {
             fontMode ? 'pb-28 sm:pb-24' : 'pb-5 sm:pb-7'
           }`}
         >
-          {/* Mobile/Tablet quick page switcher */}
           {data.options.includePage2 && (
             <div className="no-print flex lg:hidden items-center justify-center mb-4">
               <div className="inline-flex items-center rounded-md bg-[#F9F8F4] p-0.5 border border-[#CFCAC0]">
@@ -635,7 +625,6 @@ export function App() {
               className="print-stack flex flex-col items-center gap-7 mx-auto"
               style={{ minWidth: scaledW }}
             >
-              {/* PAGE 1 */}
               <div
                 className={`print-page-wrap ${showP1OnScreen ? 'flex flex-col items-center' : 'hidden print-only-show'}`}
               >
@@ -652,7 +641,9 @@ export function App() {
                         <AlertTriangle className="w-3 h-3" />
                         <span>
                           {data.options.autoExpandPages ? 'مُمَدَّدة' : 'تجاوزت A4'}{' '}
-                          <span className="font-mono-code" dir="ltr">(+{sheetMetrics.p1Overflow}px)</span>
+                          <span className="font-mono-code" dir="ltr">
+                            (+{sheetMetrics.p1Overflow}px)
+                          </span>
                         </span>
                       </span>
                     )}
@@ -678,7 +669,6 @@ export function App() {
                 </div>
               </div>
 
-              {/* PAGE 2 */}
               {data.options.includePage2 && (
                 <div
                   className={`print-page-wrap ${showP2OnScreen ? 'flex flex-col items-center' : 'hidden print-only-show'}`}
@@ -696,7 +686,9 @@ export function App() {
                           <AlertTriangle className="w-3 h-3" />
                           <span>
                             {data.options.autoExpandPages ? 'مُمَدَّدة' : 'تجاوزت A4'}{' '}
-                            <span className="font-mono-code" dir="ltr">(+{sheetMetrics.p2Overflow}px)</span>
+                            <span className="font-mono-code" dir="ltr">
+                              (+{sheetMetrics.p2Overflow}px)
+                            </span>
                           </span>
                         </span>
                       )}
@@ -719,12 +711,39 @@ export function App() {
                         transformOrigin: 'top right',
                       }}
                     >
-                      <BolPageTwo
-                        data={data}
-                        onCycleZone={handleCycleZone}
-                        onToggleChecklist={handleToggleChecklist}
-                        isExpanded={p2Expanded}
-                      />
+                      <div className="p-6 text-right text-sm text-[#0F2238] space-y-3">
+                        <div className="font-bold text-base border-b border-[#CFCAC0] pb-2">
+                          محضر فحص المركبة والشروط — {data.inspection.reportNo}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          {Object.entries(data.inspection.zones).map(([zone, status]) => (
+                            <button
+                              key={zone}
+                              type="button"
+                              onClick={() => handleCycleZone(zone as InspectionZoneId)}
+                              className="flex items-center justify-between px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-[#F9F8F4] cursor-pointer"
+                            >
+                              <span className="font-semibold">{zone}</span>
+                              <span className="font-mono-code">{status}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="space-y-1.5 pt-2">
+                          {data.inspection.checklist.map((item) => (
+                            <label
+                              key={item.id}
+                              className="flex items-center gap-2 text-xs cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={item.checked}
+                                onChange={() => handleToggleChecklist('checklist', item.id)}
+                              />
+                              <span>{item.labelAr}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -734,7 +753,6 @@ export function App() {
         </main>
       </div>
 
-      {/* Floating contextual per-paragraph font-size bar (screen only) */}
       <FloatingFontBar
         visible={fontMode}
         drawerOpen={drawerOpen}
@@ -750,7 +768,6 @@ export function App() {
         onDone={handleExitFontMode}
       />
 
-      {/* Discreet Zoom Pill (screen only) */}
       <div
         dir="ltr"
         className={`no-print fixed left-4 z-20 inline-flex items-center gap-0.5 rounded-full bg-[#F9F8F4]/95 backdrop-blur-md border border-[#C8C2B6] shadow-md px-1.5 py-1 text-[#0F2238] transition-all ${
@@ -795,7 +812,6 @@ export function App() {
         )}
       </div>
 
-      {/* Standalone HTML Code Modal */}
       <CodeExportModal open={codeOpen} onClose={() => setCodeOpen(false)} data={data} />
     </div>
   );
