@@ -1,0 +1,425 @@
+@import "tailwindcss";
+
+/* Per-paragraph proportional font-size utility driven by inherited --fs multiplier */
+@utility fs-* {
+  font-size: calc(--value([number]) * 1px * var(--fs, 1));
+}
+
+@layer base {
+  :root {
+    --bol-navy: #0f2238;
+    --bol-navy-soft: #1b3654;
+    --bol-ink: #1a2433;
+    --bol-muted: #526071;
+    --bol-gold: #9a7b38;
+    --bol-gold-dark: #745a20;
+    --bol-gold-tint: #f6f1e3;
+    --bol-paper: #fcfbf8;
+    --bol-rule: #bcc4cf;
+    --bol-rule-light: #d9dde3;
+    --bol-desk: #e6e3dc;
+  }
+
+  html,
+  body {
+    font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    background-color: var(--bol-desk);
+    color: var(--bol-ink);
+  }
+}
+
+.font-arabic {
+  font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+}
+
+.font-display-ar {
+  font-family: "Amiri", "IBM Plex Sans Arabic", Georgia, serif;
+}
+
+.font-display-en {
+  font-family: "Libre Baskerville", Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Archival A4 document sheet (exact 210mm x 297mm = 793.7px x 1122.5px at 96dpi) */
+.a4-sheet {
+  width: 794px;
+  height: 1123px;
+  background-color: var(--bol-paper);
+  background-image:
+    radial-gradient(rgba(15, 34, 56, 0.025) 0.6px, transparent 0.6px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(246, 241, 227, 0.16) 100%);
+  background-size: 14px 14px, 100% 100%;
+  color: var(--bol-ink);
+  box-shadow:
+    0 1px 2px rgba(15, 34, 56, 0.08),
+    0 14px 36px -10px rgba(15, 34, 56, 0.18),
+    0 0 0 1px rgba(15, 34, 56, 0.08);
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Allow sheet height to grow gracefully when enlarged fonts exceed standard A4 height */
+.a4-sheet.a4-auto-expand {
+  height: auto;
+  min-height: 1123px;
+  display: flex;
+  flex-direction: column;
+}
+
+.a4-sheet.a4-auto-expand > .bol-outer-frame {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 1091px;
+}
+
+.a4-sheet.a4-auto-expand > .bol-outer-frame > .bol-inner-frame {
+  flex: 1 0 auto;
+  height: auto;
+}
+
+/* Classic engraved double-rule border */
+.bol-outer-frame {
+  border: 1.5px solid var(--bol-navy);
+  padding: 3px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.bol-inner-frame {
+  border: 0.75px solid var(--bol-gold);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  background: rgba(252, 251, 248, 0.86);
+}
+
+/* When a paragraph is enlarged beyond 100%, allow truncated lines to wrap cleanly */
+[data-font-scaled="up"] .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-font-scaled="up"] {
+  overflow-wrap: anywhere;
+}
+
+/* Interactive per-paragraph font-size selection (screen only) */
+@media screen {
+  [data-font-active="true"] {
+    position: relative;
+    cursor: pointer;
+    transition: outline-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  [data-font-active="true"][data-font-modified="true"]:not([data-font-selected="true"]) {
+    outline: 1px dashed rgba(154, 123, 56, 0.6);
+    outline-offset: -1px;
+  }
+
+  [data-font-active="true"][data-font-pct]:not([data-font-selected="true"]):not([data-font-hovered="true"])::after {
+    content: attr(data-font-pct);
+    position: absolute;
+    top: 0;
+    left: 4px;
+    transform: translateY(-50%);
+    z-index: 20;
+    pointer-events: none;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 7px;
+    font-weight: 600;
+    line-height: 1.2;
+    direction: ltr;
+    padding: 0.5px 4px;
+    border-radius: 2px;
+    background: #f6f1e3;
+    color: #6b521b;
+    border: 0.75px solid #9a7b38;
+    box-shadow: 0 1px 2px rgba(15, 34, 56, 0.14);
+  }
+
+  [data-font-active="true"]:hover:not(:has([data-font-active="true"]:hover)):not([data-font-selected="true"]) {
+    outline: 1.5px dashed #9a7b38;
+    outline-offset: -1.5px;
+    box-shadow: inset 0 0 0 999px rgba(196, 160, 78, 0.08);
+    z-index: 14;
+  }
+
+  [data-font-active="true"][data-font-badge]:hover:not(:has([data-font-active="true"]:hover)):not([data-font-selected="true"])::after,
+  [data-font-hovered="true"][data-font-badge]:not([data-font-selected="true"])::after {
+    content: attr(data-font-badge);
+    position: absolute;
+    top: 0;
+    left: 4px;
+    transform: translateY(-50%);
+    z-index: 26;
+    pointer-events: none;
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-size: 7.8px;
+    font-weight: 600;
+    line-height: 1.25;
+    direction: rtl;
+    white-space: nowrap;
+    padding: 1px 5px;
+    border-radius: 2.5px;
+    background: rgba(15, 34, 56, 0.94);
+    color: #f2e1a9;
+    border: 0.75px solid #c4a04e;
+    box-shadow: 0 2px 6px rgba(15, 34, 56, 0.22);
+  }
+
+  [data-font-hovered="true"]:not([data-font-selected="true"]) {
+    position: relative;
+    outline: 2px dashed #9a7b38 !important;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 999px rgba(196, 160, 78, 0.12) !important;
+    z-index: 16;
+  }
+
+  [data-font-selected="true"] {
+    position: relative;
+    outline: 2px solid #9a7b38 !important;
+    outline-offset: -2px;
+    box-shadow:
+      inset 0 0 0 3px rgba(15, 34, 56, 0.18),
+      inset 0 0 0 999px rgba(196, 160, 78, 0.09) !important;
+    z-index: 18;
+  }
+
+  [data-font-selected="true"][data-font-badge]::after {
+    content: attr(data-font-badge);
+    position: absolute;
+    top: 0;
+    left: 4px;
+    transform: translateY(-50%);
+    z-index: 28;
+    pointer-events: none;
+    font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    font-size: 7.8px;
+    font-weight: 700;
+    line-height: 1.25;
+    direction: rtl;
+    white-space: nowrap;
+    padding: 1px 6px;
+    border-radius: 2.5px;
+    background: #0f2238;
+    color: #f2e1a9;
+    border: 1px solid #e6cc84;
+    box-shadow: 0 2px 6px rgba(15, 34, 56, 0.28);
+  }
+}
+
+/* Crisp custom range slider for font-size controls */
+input[type="range"].font-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #d8d3c8;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].font-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0f2238;
+  border: 2px solid #e6cc84;
+  box-shadow: 0 1px 3px rgba(15, 34, 56, 0.3);
+  cursor: pointer;
+  transition: transform 100ms ease;
+}
+
+input[type="range"].font-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].font-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0f2238;
+  border: 2px solid #e6cc84;
+  box-shadow: 0 1px 3px rgba(15, 34, 56, 0.3);
+  cursor: pointer;
+}
+
+/* Subtle metallic gold paint swatch */
+.gold-paint-swatch {
+  background: linear-gradient(
+    135deg,
+    #8c6b23 0%,
+    #d4b262 32%,
+    #f3e2a8 50%,
+    #c29b43 72%,
+    #7f5f1c 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(15, 34, 56, 0.22);
+}
+
+/* Desk subtle architectural grid */
+.desk-surface {
+  background-color: #e6e3dc;
+  background-image: radial-gradient(rgba(15, 34, 56, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom thin scrollbars for drawer and code preview */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 34, 56, 0.22);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 34, 56, 0.38);
+}
+
+/* Exact A4 Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Strip all interactive font-mode highlights & badges when printing */
+  [data-font-section],
+  [data-font-selected="true"],
+  [data-font-hovered="true"] {
+    outline: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+    cursor: default !important;
+  }
+
+  [data-font-section]::after,
+  [data-font-selected="true"]::after,
+  [data-font-hovered="true"]::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  .desk-surface {
+    background: #ffffff !important;
+    background-image: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .print-stack {
+    display: block !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  .print-page-wrap {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page-wrap:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .sheet-scale-box {
+    width: 210mm !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .sheet-scale-inner {
+    transform: none !important;
+    width: 210mm !important;
+    height: 297mm !important;
+  }
+
+  .a4-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .a4-sheet.a4-auto-expand:not(.is-expanded) > .bol-outer-frame {
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+  }
+
+  .a4-sheet.a4-auto-expand:not(.is-expanded) > .bol-outer-frame > .bol-inner-frame {
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* If a sheet expanded beyond 1 A4 due to enlarged fonts, let it flow cleanly instead of clipping */
+  .sheet-scale-box.is-expanded,
+  .sheet-scale-inner.is-expanded {
+    height: auto !important;
+    min-height: 297mm !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet.a4-auto-expand.is-expanded {
+    height: auto !important;
+    min-height: 297mm !important;
+    overflow: visible !important;
+  }
+
+  .print-only-show {
+    display: block !important;
+  }
+}
