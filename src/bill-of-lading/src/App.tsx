@@ -399,8 +399,6 @@ export function App() {
 
   const cycleLanguage = () => {
     const order: LanguageMode[] = ['bilingual', 'ar', 'en'];
-      const cycleLanguage = () => {
-    const order: LanguageMode[] = ['bilingual', 'ar', 'en'];
     const next = order[(order.indexOf(data.languageMode) + 1) % order.length];
     setData((prev) => ({ ...prev, languageMode: next }));
   };
