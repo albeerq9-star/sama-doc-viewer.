@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ALargeSmall,
   AlertTriangle,
@@ -7,86 +7,528 @@ import {
   Maximize2,
   Printer,
   SlidersHorizontal,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { CodeExportModal } from '@/bill-of-lading/src/components/CodeExportModal';
-import { EditorDrawer, type EditorTabId } from '@/bill-of-lading/src/components/EditorDrawer';
-import { FloatingFontBar } from '@/bill-of-lading/src/components/FloatingFontBar';
-import { FontScaleProvider } from '@/bill-of-lading/src/components/FontScaleContext';
-import { CarrierEmblem } from '@/bill-of-lading/src/components/MaritimeMarks';
-import {
-  createDefaultBolData,
-  DEFAULT_VEHICLE_PHOTO,
-  ZONE_STATUS_ORDER,
-} from '@/bill-of-lading/src/data/defaultBol';
-import {
-  clampFontScale,
-  countModifiedFontScales,
-  createDefaultFontScales,
-  FONT_SCALE_DEFAULT,
-  FONT_SCALE_STEP,
-  FONT_SECTION_MAP,
-  FONT_SECTIONS,
-  sanitizeFontScales,
-} from '@/bill-of-lading/src/data/fontSections';
-import type {
-  BillOfLadingData,
-  FontScales,
-  FontSectionId,
-  InspectionZoneId,
-  LanguageMode,
-} from '@/bill-of-lading/src/types/bol';
 
 const STORAGE_KEY = 'almanar_bol_rr_gold_v1';
 const SHEET_W = 794;
 const SHEET_H = 1123;
 
 type ViewMode = 'all' | 'p1' | 'p2';
+type LanguageMode = 'bilingual' | 'ar' | 'en';
+type EditorTabId = 'vehicle' | 'routing' | 'parties' | 'inspection' | 'options' | 'fonts';
+type InspectionZoneId = string;
+type FontSectionId = string;
+type FontScales = Record<string, number>;
 
-function loadInitialData(): BillOfLadingData {
-  const fallback = createDefaultBolData();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<BillOfLadingData>;
-    const merged: BillOfLadingData = {
-      ...fallback,
-      ...parsed,
-      carrier: { ...fallback.carrier, ...parsed.carrier },
-      shipper: { ...fallback.shipper, ...parsed.shipper },
-      consignee: { ...fallback.consignee, ...parsed.consignee },
-      notifyParty: { ...fallback.notifyParty, ...parsed.notifyParty },
-      routing: { ...fallback.routing, ...parsed.routing },
-      container: { ...fallback.container, ...parsed.container },
-      vehicle: {
-        ...fallback.vehicle,
-        ...parsed.vehicle,
-        photoUrl:
-          !parsed.vehicle?.photoUrl || parsed.vehicle.photoUrl === '__DEFAULT__'
-            ? DEFAULT_VEHICLE_PHOTO
-            : parsed.vehicle.photoUrl,
-      },
-      inspection: {
-        ...fallback.inspection,
-        ...parsed.inspection,
-        zones: { ...fallback.inspection.zones, ...parsed.inspection?.zones },
-        checklist: parsed.inspection?.checklist?.length
-          ? parsed.inspection.checklist
-          : fallback.inspection.checklist,
-        accessories: parsed.inspection?.accessories?.length
-          ? parsed.inspection.accessories
-          : fallback.inspection.accessories,
-      },
-      signatory: { ...fallback.signatory, ...parsed.signatory },
-      options: { ...fallback.options, ...parsed.options },
-      charges: Array.isArray(parsed.charges) ? parsed.charges : fallback.charges,
-      fontScales: sanitizeFontScales(parsed.fontScales),
-    };
-    return merged;
-  } catch {
-    return fallback;
+interface ChecklistItem {
+  id: string;
+  labelAr: string;
+  checked: boolean;
+}
+
+interface BillOfLadingData {
+  blNumber: string;
+  languageMode: LanguageMode;
+  carrier: Record<string, string>;
+  shipper: Record<string, string>;
+  consignee: Record<string, string>;
+  notifyParty: Record<string, string>;
+  routing: {
+    polCode: string;
+    podCode: string;
+    [key: string]: string;
+  };
+  container: Record<string, string>;
+  vehicle: {
+    makeAr: string;
+    modelAr: string;
+    colorAr: string;
+    colorHex: string;
+    photoUrl: string;
+    [key: string]: string;
+  };
+  inspection: {
+    reportNo: string;
+    zones: Record<string, string>;
+    checklist: ChecklistItem[];
+    accessories: ChecklistItem[];
+  };
+  signatory: Record<string, string>;
+  options: {
+    includePage2: boolean;
+    autoExpandPages: boolean;
+    [key: string]: boolean;
+  };
+  charges: unknown[];
+  fontScales: FontScales;
+}
+
+const DEFAULT_VEHICLE_PHOTO = '';
+const ZONE_STATUS_ORDER = ['OK', 'SCRATCH', 'DENT', 'MISSING'];
+const FONT_SCALE_DEFAULT = 1;
+const FONT_SCALE_STEP = 0.05;
+const FONT_SECTIONS: { id: FontSectionId; page: 1 | 2 }[] = [
+  { id: 'header', page: 1 },
+  { id: 'vehicle', page: 1 },
+  { id: 'inspection', page: 2 },
+];
+const FONT_SECTION_MAP: Record<string, { page: 1 | 2 }> = {
+  header: { page: 1 },
+  vehicle: { page: 1 },
+  inspection: { page: 2 },
+};
+
+function clampFontScale(val: number): number {
+  return Math.min(1.5, Math.max(0.7, Math.round(val * 100) / 100));
+}
+
+function createDefaultFontScales(): FontScales {
+  return {
+    header: FONT_SCALE_DEFAULT,
+    vehicle: FONT_SCALE_DEFAULT,
+    inspection: FONT_SCALE_DEFAULT,
+  };
+}
+
+function sanitizeFontScales(input: unknown): FontScales {
+  const base = createDefaultFontScales();
+  if (!input || typeof input !== 'object') return base;
+  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      base[k] = clampFontScale(v);
+    }
   }
+  return base;
+}
+
+function countModifiedFontScales(scales: FontScales): number {
+  return Object.values(scales).filter((v) => Math.abs(v - FONT_SCALE_DEFAULT) > 0.001).length;
+}
+
+function createDefaultBolData(): BillOfLadingData {
+  return {
+    blNumber: 'BOL-2026-001',
+    languageMode: 'bilingual',
+    carrier: { nameAr: 'المنار للشحن البحري' },
+    shipper: { nameAr: 'المرسل' },
+    consignee: { nameAr: 'المرسل إليه' },
+    notifyParty: { nameAr: 'جهة الإخطار' },
+    routing: { polCode: 'JED', podCode: 'ADE' },
+    container: { number: 'CONT-01' },
+    vehicle: {
+      makeAr: 'تويوتا',
+      modelAr: 'لاند كروزر',
+      colorAr: 'أبيض لؤلؤي',
+      colorHex: '#F4F3EF',
+      photoUrl: DEFAULT_VEHICLE_PHOTO,
+    },
+    inspection: {
+      reportNo: 'INSP-2026-001',
+      zones: {
+        front: 'OK',
+        rear: 'OK',
+        left: 'OK',
+        right: 'OK',
+      },
+      checklist: [
+        { id: 'c1', labelAr: 'فحص الهيكل الخارجي والدهان', checked: true },
+        { id: 'c2', labelAr: 'فحص الزجاج والمصابيح', checked: true },
+        { id: 'c3', labelAr: 'فحص الإطارات والجنوط', checked: true },
+      ],
+      accessories: [
+        { id: 'a1', labelAr: 'المفتاح الأساسي والاحتياطي', checked: true },
+        { id: 'a2', labelAr: 'الإطار الاحتياطي وأدوات الرفع', checked: true },
+      ],
+    },
+    signatory: { nameAr: 'المفوض بالتوقيع' },
+    options: {
+      includePage2: true,
+      autoExpandPages: true,
+    },
+    charges: [],
+    fontScales: createDefaultFontScales(),
+  };
+}
+
+interface FontContextValue {
+  fontScales: FontScales;
+  fontMode: boolean;
+  selectedSection: FontSectionId | null;
+  hoveredSection: FontSectionId | null;
+  onSelectSection: (id: FontSectionId) => void;
+}
+
+const FontScaleContext = createContext<FontContextValue>({
+  fontScales: createDefaultFontScales(),
+  fontMode: false,
+  selectedSection: null,
+  hoveredSection: null,
+  onSelectSection: () => {},
+});
+
+function FontScaleProvider({ value, children }: { value: FontContextValue; children: ReactNode }) {
+  return <FontScaleContext.Provider value={value}>{children}</FontScaleContext.Provider>;
+}
+
+function useFontScale() {
+  return useContext(FontScaleContext);
+}
+
+function CarrierEmblem({ className = 'w-8 h-8' }: { className?: string }) {
+  return (
+    <div
+      className={`${className} rounded-md bg-[#0F2238] text-[#E6CC84] flex items-center justify-center font-bold text-xs border border-[#9A7B38]/60`}
+    >
+      BOL
+    </div>
+  );
+}
+
+interface EditorDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  activeTab: EditorTabId;
+  onTabChange: (tab: EditorTabId) => void;
+  data: BillOfLadingData;
+  onChange: React.Dispatch<React.SetStateAction<BillOfLadingData>>;
+  onReset: () => void;
+  fontMode: boolean;
+  onToggleFontMode: () => void;
+  selectedFontSection: FontSectionId | null;
+  onFocusFontSection: (id: FontSectionId) => void;
+  onHoverFontSection: (id: FontSectionId | null) => void;
+  onSetSectionScale: (id: FontSectionId, value: number) => void;
+  onSetManyScales: (ids: FontSectionId[], value: number) => void;
+  onShiftManyScales: (ids: FontSectionId[] | 'all', delta: number) => void;
+  onSetAllScales: (value: number) => void;
+  onResetAllFonts: () => void;
+  pageOverflow: { p1: number; p2: number };
+}
+
+function EditorDrawer({
+  open,
+  onClose,
+  activeTab,
+  onTabChange,
+  data,
+  onChange,
+  onReset,
+  fontMode,
+  onToggleFontMode,
+  onShiftManyScales,
+  onResetAllFonts,
+}: EditorDrawerProps) {
+  if (!open) return null;
+
+  return (
+    <aside className="no-print w-80 max-w-full bg-[#F9F8F4] border-l border-[#CFCAC0] p-4 flex flex-col justify-between z-40 shrink-0">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between border-b border-[#CFCAC0] pb-2.5">
+          <span className="font-bold text-sm text-[#0F2238]">لوحة التحكم والتعديل</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="p-1 rounded hover:bg-[#EAE6DC] cursor-pointer"
+          >
+            <X className="w-4 h-4 text-[#526071]" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {(
+            [
+              { id: 'vehicle', label: 'المركبة' },
+              { id: 'routing', label: 'المسار' },
+              { id: 'inspection', label: 'الفحص' },
+              { id: 'fonts', label: 'الخطوط' },
+            ] as { id: EditorTabId; label: string }[]
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => onTabChange(t.id)}
+              className={`px-2.5 py-1 rounded border cursor-pointer ${
+                activeTab === t.id
+                  ? 'bg-[#0F2238] text-white border-[#0F2238]'
+                  : 'bg-white text-[#0F2238] border-[#CFCAC0]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'vehicle' && (
+          <div className="space-y-2.5 text-xs">
+            <label className="block space-y-1">
+              <span className="font-semibold text-[#334155]">الشركة المصنعة</span>
+              <input
+                type="text"
+                value={data.vehicle.makeAr}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    vehicle: { ...prev.vehicle, makeAr: e.target.value },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-white"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold text-[#334155]">الموديل</span>
+              <input
+                type="text"
+                value={data.vehicle.modelAr}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    vehicle: { ...prev.vehicle, modelAr: e.target.value },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-white"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold text-[#334155]">اللون</span>
+              <input
+                type="text"
+                value={data.vehicle.colorAr}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    vehicle: { ...prev.vehicle, colorAr: e.target.value },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-white"
+              />
+            </label>
+          </div>
+        )}
+
+        {activeTab === 'routing' && (
+          <div className="space-y-2.5 text-xs">
+            <label className="block space-y-1">
+              <span className="font-semibold text-[#334155]">ميناء الشحن (POL)</span>
+              <input
+                type="text"
+                dir="ltr"
+                value={data.routing.polCode}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    routing: { ...prev.routing, polCode: e.target.value },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-white font-mono-code"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="font-semibold text-[#334155]">ميناء الوصول (POD)</span>
+              <input
+                type="text"
+                dir="ltr"
+                value={data.routing.podCode}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    routing: { ...prev.routing, podCode: e.target.value },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded border border-[#CFCAC0] bg-white font-mono-code"
+              />
+            </label>
+          </div>
+        )}
+
+        {activeTab === 'inspection' && (
+          <div className="space-y-2 text-xs">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={data.options.includePage2}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    options: { ...prev.options, includePage2: e.target.checked },
+                  }))
+                }
+              />
+              <span>إظهار الصفحة الثانية (محضر الفحص)</span>
+            </label>
+          </div>
+        )}
+
+        {activeTab === 'fonts' && (
+          <div className="space-y-2.5 text-xs">
+            <button
+              type="button"
+              onClick={onToggleFontMode}
+              className="w-full py-1.5 px-3 rounded border border-[#9A7B38] bg-[#F6F1E3] text-[#0F2238] font-semibold cursor-pointer"
+            >
+              {fontMode ? 'إيقاف وضع الخطوط' : 'تفعيل وضع الخطوط'}
+            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => onShiftManyScales('all', FONT_SCALE_STEP)}
+                className="flex-1 py-1.5 rounded border border-[#CFCAC0] bg-white cursor-pointer"
+              >
+                تكبير الكل +
+              </button>
+              <button
+                type="button"
+                onClick={() => onShiftManyScales('all', -FONT_SCALE_STEP)}
+                className="flex-1 py-1.5 rounded border border-[#CFCAC0] bg-white cursor-pointer"
+              >
+                تصغير الكل -
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={onResetAllFonts}
+              className="w-full py-1.5 rounded border border-[#CFCAC0] bg-white text-[#526071] cursor-pointer"
+            >
+              إعادة ضبط أحجام الخطوط
+            </button>
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={onReset}
+        className="mt-4 w-full py-2 rounded border border-[#CFCAC0] bg-white text-xs font-semibold text-[#875408] hover:bg-[#FDF5E6] cursor-pointer"
+      >
+        استعادة البيانات الافتراضية
+      </button>
+    </aside>
+  );
+}
+
+interface FloatingFontBarProps {
+  visible: boolean;
+  drawerOpen: boolean;
+  drawerOnFonts: boolean;
+  selectedSection: FontSectionId | null;
+  fontScales: FontScales;
+  onChangeScale: (id: FontSectionId, value: number) => void;
+  onShiftAll: (delta: number) => void;
+  onOpenFontsList: () => void;
+  onDone: () => void;
+}
+
+function FloatingFontBar({
+  visible,
+  selectedSection,
+  fontScales,
+  onChangeScale,
+  onShiftAll,
+  onOpenFontsList,
+  onDone,
+}: FloatingFontBarProps) {
+  useFontScale();
+  if (!visible) return null;
+
+  const currentScale = selectedSection ? (fontScales[selectedSection] ?? 1) : 1;
+
+  return (
+    <div className="no-print fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-[#F9F8F4] border border-[#9A7B38] shadow-md px-3 py-1.5 text-xs text-[#0F2238]">
+      <span className="font-semibold">
+        {selectedSection ? `${selectedSection}: ${Math.round(currentScale * 100)}%` : 'وضع الخطوط'}
+      </span>
+      {selectedSection ? (
+        <>
+          <button
+            type="button"
+            onClick={() => onChangeScale(selectedSection, currentScale - FONT_SCALE_STEP)}
+            className="px-2 py-0.5 rounded bg-[#EAE6DC] cursor-pointer"
+          >
+            -
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeScale(selectedSection, currentScale + FONT_SCALE_STEP)}
+            className="px-2 py-0.5 rounded bg-[#EAE6DC] cursor-pointer"
+          >
+            +
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => onShiftAll(-FONT_SCALE_STEP)}
+            className="px-2 py-0.5 rounded bg-[#EAE6DC] cursor-pointer"
+          >
+            -
+          </button>
+          <button
+            type="button"
+            onClick={() => onShiftAll(FONT_SCALE_STEP)}
+            className="px-2 py-0.5 rounded bg-[#EAE6DC] cursor-pointer"
+          >
+            +
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        onClick={onOpenFontsList}
+        className="px-2 py-0.5 rounded border border-[#CFCAC0] bg-white cursor-pointer"
+      >
+        القائمة
+      </button>
+      <button
+        type="button"
+        onClick={onDone}
+        className="px-2 py-0.5 rounded bg-[#0F2238] text-white cursor-pointer"
+      >
+        تم
+      </button>
+    </div>
+  );
+}
+
+function CodeExportModal({
+  open,
+  onClose,
+  data,
+}: {
+  open: boolean;
+  onClose: () => void;
+  data: BillOfLadingData;
+}) {
+  if (!open) return null;
+  const htmlSnapshot = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><title>${data.blNumber}</title></head><body><h1>${data.blNumber}</h1><p>${data.vehicle.makeAr} ${data.vehicle.modelAr}</p></body></html>`;
+
+  return (
+    <div className="no-print fixed inset-0 z-50 bg-[#0F2238]/50 flex items-center justify-center p-4">
+      <div className="bg-[#F9F8F4] border border-[#CFCAC0] rounded-lg max-w-xl w-full p-4 space-y-3">
+        <div className="flex items-center justify-between border-b border-[#CFCAC0] pb-2">
+          <span className="font-bold text-sm text-[#0F2238]">تصدير كود HTML</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق"
+            className="p-1 rounded hover:bg-[#EAE6DC] cursor-pointer"
+          >
+            <X className="w-4 h-4 text-[#526071]" />
+          </button>
+        </div>
+        <textarea
+          readOnly
+          dir="ltr"
+          value={htmlSnapshot}
+          rows={6}
+          className="w-full p-2.5 text-xs font-mono-code rounded border border-[#CFCAC0] bg-white text-[#0F2238]"
+        />
+      </div>
+    </div>
+  );
 }
 
 export function App() {
