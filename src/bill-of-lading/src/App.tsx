@@ -11,17 +11,17 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { BolPageOne } from '@/bill-of-lading/src/components/BolPageOne';
-import { BolPageTwo } from './components/BolPageTwo';
-import { CodeExportModal } from './components/CodeExportModal';
-import { EditorDrawer, type EditorTabId } from './components/EditorDrawer';
-import { FloatingFontBar } from './components/FloatingFontBar';
-import { FontScaleProvider } from './components/FontScaleContext';
-import { CarrierEmblem } from './components/MaritimeMarks';
+import { BolPageTwo } from '@/bill-of-lading/src/components/BolPageTwo';
+import { CodeExportModal } from '@/bill-of-lading/src/components/CodeExportModal';
+import { EditorDrawer, type EditorTabId } from '@/bill-of-lading/src/components/EditorDrawer';
+import { FloatingFontBar } from '@/bill-of-lading/src/components/FloatingFontBar';
+import { FontScaleProvider } from '@/bill-of-lading/src/components/FontScaleContext';
+import { CarrierEmblem } from '@/bill-of-lading/src/components/MaritimeMarks';
 import {
   createDefaultBolData,
   DEFAULT_VEHICLE_PHOTO,
   ZONE_STATUS_ORDER,
-} from './data/defaultBol';
+} from '@/bill-of-lading/src/data/defaultBol';
 import {
   clampFontScale,
   countModifiedFontScales,
@@ -31,14 +31,14 @@ import {
   FONT_SECTION_MAP,
   FONT_SECTIONS,
   sanitizeFontScales,
-} from './data/fontSections';
+} from '@/bill-of-lading/src/data/fontSections';
 import type {
   BillOfLadingData,
   FontScales,
   FontSectionId,
   InspectionZoneId,
   LanguageMode,
-} from './types/bol';
+} from '@/bill-of-lading/src/types/bol';
 
 const STORAGE_KEY = 'almanar_bol_rr_gold_v1';
 const SHEET_W = 794;
@@ -805,4 +805,3 @@ export function App() {
 }
 
 export default App;
-   
