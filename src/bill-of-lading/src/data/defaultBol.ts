@@ -1,4 +1,4 @@
-import defaultVehiclePhoto from '../assets/rolls-royce-gold.jpg';
+import defaultVehiclePhoto from '../rolls-royce-gold.jpg';
 import type {
   BillOfLadingData,
   CopyType,
