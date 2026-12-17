@@ -2,8 +2,9 @@
 
 /* Per-paragraph proportional font-size utility driven by inherited --fs multiplier */
 @utility fs-* {
-  font-size: calc(--value([number]) * 1px * var(--fs, 1));
+  font-size: calc(--value(integer) * 1px * var(--fs, 1));
 }
+
 
 @layer base {
   :root {
