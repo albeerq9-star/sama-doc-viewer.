@@ -10,7 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { BolPageOne } from './components/BolPageOne';
+import { BolPageOne } from '@/bill-of-lading/src/components/BolPageOne';
 import { BolPageTwo } from './components/BolPageTwo';
 import { CodeExportModal } from './components/CodeExportModal';
 import { EditorDrawer, type EditorTabId } from './components/EditorDrawer';
