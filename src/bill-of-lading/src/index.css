@@ -2,9 +2,10 @@
 
 /* Per-paragraph proportional font-size utility driven by inherited --fs multiplier */
 @utility fs-* {
+  font-size: calc(--value(number) * 1px * var(--fs, 1));
   font-size: calc(--value(integer) * 1px * var(--fs, 1));
+  font-size: calc(--value([number]) * 1px * var(--fs, 1));
 }
-
 
 @layer base {
   :root {
@@ -54,6 +55,7 @@
 .a4-sheet {
   width: 794px;
   height: 1123px;
+  padding: 16px;
   background-color: var(--bol-paper);
   background-image:
     radial-gradient(rgba(15, 34, 56, 0.025) 0.6px, transparent 0.6px),
@@ -68,6 +70,8 @@
   overflow: hidden;
   box-sizing: border-box;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Allow sheet height to grow gracefully when enlarged fonts exceed standard A4 height */
@@ -89,25 +93,54 @@
   height: auto;
 }
 
-/* Classic engraved double-rule border */
+/* Classic engraved double-rule border (Document Frame) */
 .bol-outer-frame {
   border: 1.5px solid var(--bol-navy);
   padding: 3px;
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
   box-sizing: border-box;
+  background: transparent;
 }
 
 .bol-inner-frame {
   border: 0.75px solid var(--bol-gold);
   height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
   box-sizing: border-box;
   background: rgba(252, 251, 248, 0.86);
+  overflow: hidden;
+}
+
+/* Decorative corner ornaments for the document frame */
+.bol-inner-frame::before,
+.bol-inner-frame::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 5;
+  border-color: var(--bol-navy);
+  border-style: solid;
+}
+
+.bol-inner-frame::before {
+  top: 2px;
+  right: 2px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.bol-inner-frame::after {
+  bottom: 2px;
+  left: 2px;
+  border-width: 0 0 1.5px 1.5px;
 }
 
 /* When a paragraph is enlarged beyond 100%, allow truncated lines to wrap cleanly */
@@ -387,6 +420,7 @@ input[type="range"].font-slider::-moz-range-thumb {
     width: 210mm !important;
     height: 297mm !important;
     min-height: 0 !important;
+    padding: 8mm !important;
     box-shadow: none !important;
     margin: 0 !important;
     border-radius: 0 !important;
